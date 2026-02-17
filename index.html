@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>主要疾患マスター演習</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap');
+    body { font-family: 'Noto Sans JP', sans-serif; }
+</style>
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen">
+<div id="root"></div>
+
+<script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const questionsData = [
+        {
+            id: 1,
+            question: "肺結核の初期症状として特徴的なものはどれですか？",
+            options: [
+                "微熱、寝汗、2週間以上続く咳",
+                "突然の39度以上の高熱と関節痛",
+                "激しい胸痛と呼吸困難",
+                "水様性の鼻汁とくしゃみ"
+            ],
+            correctAnswer: "微熱、寝汗、2週間以上続く咳",
+            explanation: "結核の初期は風邪と似ていますが、長引く咳（2週間以上）、微熱、就寝時の寝汗、体重減少などが特徴的なサインです。"
+        },
+        {
+            id: 2,
+            question: "喀痰検査で結核菌を確認する際、結核菌が持つ「酸に強い」という性質を利用した染色の名称はどれですか？",
+            options: [
+                "グラム染色",
+                "抗酸菌染色（チール・ニールセン染色）",
+                "ギムザ染色",
+                "パパニコロウ染色"
+            ],
+            correctAnswer: "抗酸菌染色（チール・ニールセン染色）",
+            explanation: "結核菌は細胞壁に脂質を多く含み、酸による脱色に抵抗するため「抗酸菌」と呼ばれ、専用の染色で赤く染まります。"
+        },
+        {
+            id: 3,
+            question: "肺結核が進行した際、胸部エックス線やCT画像で見られる特徴的な所見はどれですか？",
+            options: [
+                "心拡大",
+                "空洞形成",
+                "肺門リンパ節の腫脹のみ",
+                "肋骨の変形"
+            ],
+            correctAnswer: "空洞形成",
+            explanation: "結核菌が増殖し、肺の組織が壊死して排出されると、その部分に空洞（穴）が形成されます。"
+        },
+        {
+            id: 4,
+            question: "鉄欠乏性貧血の血液検査所見として正しいのはどれですか？",
+            options: [
+                "総鉄結合能（TIBC）の低下",
+                "平均赤血球容積（MCV）の上昇",
+                "血清フェリチン（貯蔵鉄）の低下",
+                "血清鉄の上昇"
+            ],
+            correctAnswer: "血清フェリチン（貯蔵鉄）の低下",
+            explanation: "鉄欠乏の最も鋭敏な指標で、体内の鉄の在庫（貯蔵鉄）が枯渇していることを示します。"
+        },
+        {
+            id: 5,
+            question: "鉄欠乏性貧血に見られる特徴的な爪の変化はどれですか？",
+            options: [
+                "ばち指",
+                "スプーン状爪（匙状爪）",
+                "爪の点状陥凹",
+                "爪の白濁・肥厚"
+            ],
+            correctAnswer: "スプーン状爪（匙状爪）",
+            explanation: "爪が薄くなり、中央が凹んでスプーンのようになる変化が見られます。"
+        },
+        {
+            id: 6,
+            question: "成人男性や閉経後女性の鉄欠乏性貧血の原因として、最も注意すべきものはどれですか？",
+            options: [
+                "食事中の鉄分不足",
+                "激しい運動による赤血球破壊",
+                "日光浴不足",
+                "消化管からの出血（胃癌や大腸癌など）"
+            ],
+            correctAnswer: "消化管からの出血（胃癌や大腸癌など）",
+            explanation: "生理のない男性や高齢女性が鉄欠乏になる場合、見えない場所での出血（特に消化管の悪性腫瘍）を疑う必要があります。"
+        },
+        {
+            id: 7,
+            question: "アルツハイマー型認知症の脳内に蓄積する異常タンパク質はどれですか？",
+            options: [
+                "プリオン蛋白",
+                "アミロイドベータとタウ蛋白",
+                "ヘモグロビン",
+                "アルブミン"
+            ],
+            correctAnswer: "アミロイドベータとタウ蛋白",
+            explanation: "アミロイドベータが老人斑をつくり、タウ蛋白が神経細胞内に蓄積して細胞を死滅させるのが基本病態です。"
+        },
+        {
+            id: 8,
+            question: "アルツハイマー型認知症で早期から見られる中核症状はどれですか？",
+            options: [
+                "手足の震え",
+                "新しいことを覚えられない（近時記憶障害）",
+                "幻視（いないはずの人が見える）",
+                "人格が急激に変わる（万引きや暴力）"
+            ],
+            correctAnswer: "新しいことを覚えられない（近時記憶障害）",
+            explanation: "「さっきご飯を食べたこと」自体を忘れるなど、直近の出来事の記憶が抜け落ちるのが特徴です。"
+        },
+        {
+            id: 9,
+            question: "アルツハイマー型認知症の脳MRI画像で見られる特徴的な所見はどれですか？",
+            options: [
+                "脳室の拡大と脳溝の消失",
+                "海馬を中心とした脳萎縮",
+                "多発性の脳梗塞巣",
+                "脳腫瘍の形成"
+            ],
+            correctAnswer: "海馬を中心とした脳萎縮",
+            explanation: "記憶の中枢である海馬（側頭葉内側）が早期から萎縮し、隙間が空いている様子が確認できます。"
+        },
+        {
+            id: 10,
+            question: "日本人の緑内障患者において、最も頻度が高いタイプはどれですか？",
+            options: [
+                "急性閉塞隅角緑内障",
+                "正常眼圧緑内障",
+                "先天緑内障",
+                "続発緑内障"
+            ],
+            correctAnswer: "正常眼圧緑内障",
+            explanation: "眼圧が正常範囲内（10〜21mmHg）であるにもかかわらず、視神経が障害されるタイプが日本人の約7割を占めます。"
+        },
+        {
+            id: 11,
+            question: "閉塞隅角緑内障で、眼圧が急上昇する原因となる構造的な変化はどれですか？",
+            options: [
+                "水晶体が溶けてしまう",
+                "網膜が剥がれてしまう",
+                "隅角（房水の出口）が塞がってしまう",
+                "涙の出口が詰まってしまう"
+            ],
+            correctAnswer: "隅角（房水の出口）が塞がってしまう",
+            explanation: "虹彩の根元が角膜に接触し、房水の排出路である隅角を塞ぐことで、水が溜まり眼圧が急上昇します。"
+        },
+        {
+            id: 12,
+            question: "緑内障の眼底検査で見られる、視神経乳頭の特徴的な変化はどれですか？",
+            options: [
+                "視神経乳頭の腫れ（浮腫）",
+                "視神経乳頭陥凹（へこみ）の拡大",
+                "出血と白斑",
+                "網膜色素変性"
+            ],
+            correctAnswer: "視神経乳頭陥凹（へこみ）の拡大",
+            explanation: "視神経の線維が死んで減っていくため、視神経乳頭の中央にあるくぼみ（陥凹）が大きく広がって見えます。"
+        },
+        {
+            id: 13,
+            question: "ノロウイルスによる食中毒の感染対策上、知っておくべきウイルスの特徴はどれですか？",
+            options: [
+                "熱に極めて弱い",
+                "アルコール消毒が効きにくい",
+                "乾燥するとすぐに死滅する",
+                "カビの一種である"
+            ],
+            correctAnswer: "アルコール消毒が効きにくい",
+            explanation: "脂質の膜（エンベロープ）を持たないため、一般的なアルコール消毒では死滅しません。次亜塩素酸ナトリウムが有効です。"
+        },
+        {
+            id: 14,
+            question: "カンピロバクター腸炎の主な感染源となる食品はどれですか？",
+            options: [
+                "古いおにぎり",
+                "加熱不十分な鶏肉",
+                "深海魚",
+                "蜂蜜"
+            ],
+            correctAnswer: "加熱不十分な鶏肉",
+            explanation: "カンピロバクターは鶏の腸管に多く、鶏刺しや加熱不足の焼き鳥などが主な原因となります。"
+        },
+        {
+            id: 15,
+            question: "黄色ブドウ球菌による食中毒の特徴として正しいのはどれですか？",
+            options: [
+                "潜伏期間が短く（約3時間）、食品中で作られた毒素が原因である",
+                "潜伏期間が長く、1週間後に発症する",
+                "加熱すれば毒素は簡単に分解される",
+                "主な症状は血便である"
+            ],
+            correctAnswer: "潜伏期間が短く（約3時間）、食品中で作られた毒素が原因である",
+            explanation: "食品の中で菌が増殖して「エンテロトキシン」という毒素を作り、それを食べることで発症します（毒素型）。食べてからすぐ（平均3時間）に嘔吐などが起きます。"
+        },
+        {
+            id: 16,
+            question: "胃・食道逆流症（GERD）の主な原因（病態）はどれですか？",
+            options: [
+                "胃酸分泌の極端な低下",
+                "下部食道括約筋（LES）のゆるみ",
+                "食道の運動機能の亢進",
+                "ピロリ菌の感染"
+            ],
+            correctAnswer: "下部食道括約筋（LES）のゆるみ",
+            explanation: "胃と食道のつなぎ目にある筋肉の弁が緩むことで、胃酸が食道へ逆流してしまいます。"
+        },
+        {
+            id: 17,
+            question: "慢性の胃食道逆流によって、食道の粘膜が胃の粘膜のように変化してしまった状態を何と呼びますか？",
+            options: [
+                "食道静脈瘤",
+                "マロリー・ワイス症候群",
+                "バレット食道",
+                "アカラシア"
+            ],
+            correctAnswer: "バレット食道",
+            explanation: "食道下部の扁平上皮が円柱上皮に置き換わった状態で、食道腺癌のリスクとなります。"
+        },
+        {
+            id: 18,
+            question: "胃・食道逆流症（GERD）の典型的な自覚症状はどれですか？",
+            options: [
+                "下腹部の激痛と下痢",
+                "高熱と悪寒",
+                "胸やけと呑酸（酸っぱいものが上がってくる）",
+                "黄疸と皮膚のかゆみ"
+            ],
+            correctAnswer: "胸やけと呑酸（酸っぱいものが上がってくる）",
+            explanation: "みぞおちから胸にかけての焼けるような痛み（胸やけ）や、酸っぱい液が口まで戻ってくる（呑酸）が特徴です。"
+        },
+        {
+            id: 19,
+            question: "ウイルス性肝炎のうち、生ガキなどの食べ物や水から感染（経口感染）するウイルスはどれですか？",
+            options: [
+                "B型肝炎ウイルス",
+                "C型肝炎ウイルス",
+                "D型肝炎ウイルス",
+                "A型肝炎ウイルス"
+            ],
+            correctAnswer: "A型肝炎ウイルス",
+            explanation: "A型肝炎（とE型肝炎）は経口感染します。B型やC型は血液・体液感染です。"
+        },
+        {
+            id: 20,
+            question: "C型慢性肝炎を放置した場合、どのような経過をたどるリスクが最も高いですか？",
+            options: [
+                "自然に治癒し、跡形もなくなる",
+                "肝硬変を経て、肝細胞癌になる",
+                "急性膵炎を併発する",
+                "腎臓結石ができる"
+            ],
+            correctAnswer: "肝硬変を経て、肝細胞癌になる",
+            explanation: "慢性的な炎症により肝臓が硬くなり（肝硬変）、そこから癌が発生するのが典型的な経過です。"
+        },
+        {
+            id: 21,
+            question: "B型肝炎の血液検査において、「ウイルスが活発に増殖していて感染力が強い」ことを示す項目はどれですか？",
+            options: [
+                "HBs抗体（＋）",
+                "HBe抗体（＋）",
+                "HBs抗原（－）",
+                "HBe抗原（＋）"
+            ],
+            correctAnswer: "HBe抗原（＋）",
+            explanation: "HBe抗原が陽性の時期は、ウイルスの増殖が盛んで感染力が強い状態を示します。"
+        },
+        {
+            id: 22,
+            question: "COPD（慢性閉塞性肺疾患）の最大の原因は何ですか？",
+            options: [
+                "飲酒",
+                "喫煙（タバコ）",
+                "運動不足",
+                "塩分の摂りすぎ"
+            ],
+            correctAnswer: "喫煙（タバコ）",
+            explanation: "COPD患者の90%以上は喫煙者であり、長期間の喫煙による肺の炎症と破壊が原因です。"
+        },
+        {
+            id: 23,
+            question: "COPDの呼吸機能検査で見られる特徴的な数値の変化はどれですか？",
+            options: [
+                "肺活量の著しい低下（拘束性障害）",
+                "1秒率（FEV1%）の低下",
+                "残気量（吐ききれない空気）の減少",
+                "すべての数値が正常"
+            ],
+            correctAnswer: "1秒率（FEV1%）の低下",
+            explanation: "息を吐き出す時に気管支が狭くなるため、最初の1秒間で吐き出せる空気の割合（1秒率）が70%未満になります。"
+        },
+        {
+            id: 24,
+            question: "COPD患者の胸部X線写真で見られる「肺の過膨張」を示す所見はどれですか？",
+            options: [
+                "心臓が大きく見える（心拡大）",
+                "肺全体が真っ白に見える",
+                "横隔膜の平低化（平らになる）",
+                "肋骨の間隔が狭くなる"
+            ],
+            correctAnswer: "横隔膜の平低化（平らになる）",
+            explanation: "肺の中に空気が溜まりすぎてパンパンになるため、下の横隔膜が押し下げられて平らになります。"
+        },
+        {
+            id: 25,
+            question: "気管支喘息の気道で起きている基本的な病態はどれですか？",
+            options: [
+                "細菌による化膿",
+                "慢性的なアレルギー性の炎症",
+                "肺胞の破壊",
+                "血栓による血管の詰まり"
+            ],
+            correctAnswer: "慢性的なアレルギー性の炎症",
+            explanation: "発作が起きていない時でも、気道には常にアレルギー性の炎症があり、刺激に対して過敏になっています。"
+        },
+        {
+            id: 26,
+            question: "気管支喘息の発作時に聴診器で聞こえる特徴的な呼吸音はどれですか？",
+            options: [
+                "髪の毛を捻るような音（捻髪音）",
+                "笛のような音（笛音、ウィーズ）",
+                "ブクブクという水泡音",
+                "呼吸音が全く聞こえない"
+            ],
+            correctAnswer: "笛のような音（笛音、ウィーズ）",
+            explanation: "気道が狭くなり、空気が通る時に「ヒューヒュー」「ゼーゼー」という高い音が聞こえます。"
+        },
+        {
+            id: 27,
+            question: "気管支喘息のアレルギー反応に関与する主な血液細胞（白血球）はどれですか？",
+            options: [
+                "好中球",
+                "赤血球",
+                "血小板",
+                "好酸球"
+            ],
+            correctAnswer: "好酸球",
+            explanation: "アレルギー性炎症の主役となる細胞で、喘息患者の血液や痰の中では好酸球が増加しています。"
+        },
+        {
+            id: 28,
+            question: "ネフローゼ症候群の定義となる2つの必須条件はどれですか？",
+            options: [
+                "血尿と高血圧",
+                "大量の蛋白尿と低アルブミン血症",
+                "高血糖と口渇",
+                "頻尿と排尿痛"
+            ],
+            correctAnswer: "大量の蛋白尿と低アルブミン血症",
+            explanation: "尿にタンパク質が大量に漏れ出て（蛋白尿）、その結果血液中のタンパク質が減ってしまう（低アルブミン血症）状態です。"
+        },
+        {
+            id: 29,
+            question: "ネフローゼ症候群で全身がむくむ（浮腫）主な原因はどれですか？",
+            options: [
+                "心臓のポンプ機能が弱まるから",
+                "リンパ管が詰まるから",
+                "血液中のタンパク質が減り、水を血管内に引き留められなくなるから",
+                "水を飲み過ぎているから"
+            ],
+            correctAnswer: "血液中のタンパク質が減り、水を血管内に引き留められなくなるから",
+            explanation: "アルブミンには水を血管内に保つ力（膠質浸透圧）があります。これが減ると、水が血管の外へ漏れ出してむくみになります。"
+        },
+        {
+            id: 30,
+            question: "ネフローゼ症候群で血液が固まりやすくなり、合併しやすい病態はどれですか？",
+            options: [
+                "血友病",
+                "血栓症（肺塞栓症や腎静脈血栓など）",
+                "貧血",
+                "白血病"
+            ],
+            correctAnswer: "血栓症（肺塞栓症や腎静脈血栓など）",
+            explanation: "血液中の水分が減って濃縮される上、血を固まりにくくする成分も尿に漏れてしまうため、血栓ができやすくなります。"
+        },
+        {
+            id: 31,
+            question: "変形性膝関節症の初期に最も痛みを感じやすいタイミングはいつですか？",
+            options: [
+                "安静にしている時",
+                "動き始め（椅子から立ち上がる時など）",
+                "夜寝ている時",
+                "入浴中"
+            ],
+            correctAnswer: "動き始め（椅子から立ち上がる時など）",
+            explanation: "「動作開始時痛」が特徴です。動き始めると少し楽になることが多いです。"
+        },
+        {
+            id: 32,
+            question: "変形性関節症で、指の第一関節（DIP関節）の背側にできるコブのような隆起を何と呼びますか？",
+            options: [
+                "ブシャール結節",
+                "リウマトイド結節",
+                "ヘバーデン結節",
+                "ガングリオン"
+            ],
+            correctAnswer: "ヘバーデン結節",
+            explanation: "指の第一関節に骨のトゲができ、腫れて痛む状態です。"
+        },
+        {
+            id: 33,
+            question: "変形性膝関節症のレントゲン写真で見られる特徴的な所見はどれですか？",
+            options: [
+                "骨が溶けている（骨びらん）",
+                "関節の隙間が狭くなる（関節裂隙の狭小化）",
+                "関節の隙間が広がる",
+                "骨折線が見える"
+            ],
+            correctAnswer: "関節の隙間が狭くなる（関節裂隙の狭小化）",
+            explanation: "クッションである軟骨がすり減るため、骨と骨の隙間が狭くなって写ります。"
+        },
+        {
+            id: 34,
+            question: "急性骨髄性白血病（AML）では、骨髄の中でどのような細胞が増えていますか？",
+            options: [
+                "成熟した赤血球",
+                "未熟な白血球（芽球）",
+                "成熟したリンパ球",
+                "血小板"
+            ],
+            correctAnswer: "未熟な白血球（芽球）",
+            explanation: "成長途中の未熟な細胞（白血病細胞）ががん化して無制限に増え、正常な血液が作れなくなります。"
+        },
+        {
+            id: 35,
+            question: "急性白血病で正常な血液が作れなくなるために起こる症状の組み合わせはどれですか？",
+            options: [
+                "高血圧、頭痛、めまい",
+                "貧血（息切れ）、出血傾向（あざ）、易感染性（熱が出る）",
+                "関節痛、皮疹、筋肉痛",
+                "便秘、体重増加、皮膚乾燥"
+            ],
+            correctAnswer: "貧血（息切れ）、出血傾向（あざ）、易感染性（熱が出る）",
+            explanation: "赤血球不足（貧血）、血小板不足（出血）、正常白血球不足（感染）の3つが代表的な症状です。"
+        },
+        {
+            id: 36,
+            question: "急性骨髄性白血病（AML）と急性リンパ性白血病（ALL）を鑑別する際に最も重要な特殊染色であり、AML（骨髄芽球）で陽性となるものはどれですか？",
+            options: [
+                "PAS染色",
+                "ペルオキシダーゼ染色（POX染色）",
+                "鉄染色",
+                "グラム染色"
+            ],
+            correctAnswer: "ペルオキシダーゼ染色（POX染色）",
+            explanation: "ペルオキシダーゼ染色は、顆粒球系細胞などが持つ酵素（ミエロペルオキシダーゼ）を検出する染色法です。骨髄芽球は陽性（青～黒色）になりますが、リンパ芽球は陰性となるため鑑別に重要です。"
+        },
+        {
+            id: 37,
+            question: "パーキンソン病の手足の震え（振戦）の特徴はどれですか？",
+            options: [
+                "文字を書こうとすると震える（書痙）",
+                "コップを取ろうとして近づくと震える（企図振戦）",
+                "じっとしている時に震える（安静時振戦）",
+                "寒さで震える（シバリング）"
+            ],
+            correctAnswer: "じっとしている時に震える（安静時振戦）",
+            explanation: "何もしていない時に手足が震え、動かそうとすると止まるのが特徴です。丸薬を丸めるような動きとも言われます。"
+        },
+        {
+            id: 38,
+            question: "パーキンソン病で減少している脳内の神経伝達物質は何ですか？",
+            options: [
+                "セロトニン",
+                "ドパミン",
+                "アドレナリン",
+                "ヒスタミン"
+            ],
+            correctAnswer: "ドパミン",
+            explanation: "中脳の黒質という場所で作られるドパミンが減ることで、スムーズな運動ができなくなります。"
+        },
+        {
+            id: 39,
+            question: "パーキンソン病患者の歩き方の特徴はどれですか？",
+            options: [
+                "足を高く上げて歩く（鶏歩）",
+                "歩幅が狭く、前かがみで小刻みに歩く",
+                "千鳥足のようにふらつく",
+                "足を大きく外に回して歩く（分回し歩行）"
+            ],
+            correctAnswer: "歩幅が狭く、前かがみで小刻みに歩く",
+            explanation: "小刻み歩行や、一度歩き出すと止まれない突進現象が見られます。"
+        },
+        {
+            id: 40,
+            question: "筋萎縮性側索硬化症（ALS）では、どの神経が選択的に障害されますか？",
+            options: [
+                "感覚神経",
+                "運動神経",
+                "自律神経",
+                "視神経"
+            ],
+            correctAnswer: "運動神経",
+            explanation: "体を動かす命令を伝える運動神経だけが壊れていき、感覚や知能は保たれるのが特徴です。"
+        },
+        {
+            id: 41,
+            question: "ALSの患者さんにおいて、末期まで機能が保たれやすい（障害されにくい）のはどれですか？",
+            options: [
+                "飲み込み（嚥下）",
+                "眼球の動き（目の動き）",
+                "呼吸",
+                "発声"
+            ],
+            correctAnswer: "眼球の動き（目の動き）",
+            explanation: "手足が動かなくなっても、目を動かす神経は最後まで残ることが多いため、視線入力装置などでコミュニケーションが可能です。"
+        },
+        {
+            id: 42,
+            question: "ALSなどの上位運動ニューロン障害で見られる、病的反射はどれですか？",
+            options: [
+                "対光反射",
+                "バビンスキー反射（足の裏をこすると親指が反る）",
+                "膝蓋腱反射の消失",
+                "角膜反射"
+            ],
+            correctAnswer: "バビンスキー反射（足の裏をこすると親指が反る）",
+            explanation: "通常は足の指が曲がるはずが、親指が反り返る現象で、脳からの抑制が外れていることを示します。"
+        },
+        {
+            id: 43,
+            question: "アトピー性皮膚炎の皮膚では、どのような機能が低下していますか？",
+            options: [
+                "汗をかく機能",
+                "皮膚のバリア機能",
+                "感覚機能",
+                "色素を作る機能"
+            ],
+            correctAnswer: "皮膚のバリア機能",
+            explanation: "皮膚の水分を保ち、外敵の侵入を防ぐ「バリア機能」が低下しているため、乾燥しやすく、アレルゲンが入りやすくなっています。"
+        },
+        {
+            id: 44,
+            question: "アトピー性皮膚炎の患者の皮膚を引っ掻くと、その部分が白くなる現象を何と呼びますか？",
+            options: [
+                "ケブネル現象",
+                "白色皮膚描記症",
+                "ニコルスキー現象",
+                "レイノー現象"
+            ],
+            correctAnswer: "白色皮膚描記症",
+            explanation: "正常な皮膚は引っ掻くと赤くなりますが、アトピー性皮膚炎では血管の反応異常により白くなることがあります。"
+        },
+        {
+            id: 45,
+            question: "アトピー性皮膚炎で長期間掻き続けた結果、皮膚が厚くゴワゴワになった状態を何と呼びますか？",
+            options: [
+                "水疱",
+                "苔癬化（たいせんか）",
+                "紅斑",
+                "びらん"
+            ],
+            correctAnswer: "苔癬化（たいせんか）",
+            explanation: "慢性的な炎症と掻破により、皮膚のキメが粗く、象の皮膚のように厚く硬くなった状態です。"
+        }
+    ];
+
+    function shuffleArray(array) {
+        const newArray = [...array];
+        for (let i = newArray.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+        }
+        return newArray;
+    }
+
+    const QuizApp = () => {
+        const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+        const [selectedOption, setSelectedOption] = useState(null);
+        const [isAnswered, setIsAnswered] = useState(false);
+        const [score, setScore] = useState(0);
+        const [showScore, setShowScore] = useState(false);
+        const [shuffledOptions, setShuffledOptions] = useState([]);
+
+        const currentQuestion = questionsData[currentQuestionIndex];
+
+        useEffect(() => {
+            // 問題が変わるたびに選択肢をシャッフル
+            if (currentQuestion) {
+                setShuffledOptions(shuffleArray(currentQuestion.options));
+            }
+        }, [currentQuestionIndex, currentQuestion]);
+
+        const handleOptionClick = (option) => {
+            if (isAnswered) return;
+            setSelectedOption(option);
+            setIsAnswered(true);
+            if (option === currentQuestion.correctAnswer) {
+                setScore(score + 1);
+            }
+        };
+
+        const handleNextQuestion = () => {
+            const nextIndex = currentQuestionIndex + 1;
+            if (nextIndex < questionsData.length) {
+                setCurrentQuestionIndex(nextIndex);
+                setSelectedOption(null);
+                setIsAnswered(false);
+            } else {
+                setShowScore(true);
+            }
+        };
+
+        const handleRestart = () => {
+            setCurrentQuestionIndex(0);
+            setScore(0);
+            setShowScore(false);
+            setSelectedOption(null);
+            setIsAnswered(false);
+        };
+
+        if (showScore) {
+            return (
+                <div className="flex flex-col items-center justify-center min-h-screen p-4 bg-gray-100">
+                    <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md w-full text-center">
+                        <div className="mb-6">
+                            <i className="fas fa-trophy text-6xl text-yellow-400"></i>
+                        </div>
+                        <h2 className="text-3xl font-bold mb-4 text-gray-800">クイズ終了！</h2>
+                        <p className="text-xl mb-6 text-gray-600">あなたのスコアは...</p>
+                        <div className="text-5xl font-bold text-indigo-600 mb-8">
+                            {score} / {questionsData.length}
+                        </div>
+                        <button 
+                            onClick={handleRestart}
+                            className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-full transition duration-300 transform hover:scale-105 shadow-md flex items-center justify-center mx-auto"
+                        >
+                            <i className="fas fa-redo mr-2"></i> もう一度挑戦する
+                        </button>
+                    </div>
+                </div>
+            );
+        }
+
+        return (
+            <div className="min-h-screen bg-gray-50 py-8 px-4 flex flex-col items-center">
+                <div className="max-w-2xl w-full bg-white rounded-2xl shadow-lg overflow-hidden">
+                    {/* ヘッダー */}
+                    <div className="bg-indigo-600 p-6 text-white flex justify-between items-center">
+                        <h1 className="text-xl font-bold flex items-center">
+                            <i className="fas fa-notes-medical mr-2"></i> 主要疾患マスター演習
+                        </h1>
+                        <div className="bg-indigo-800 px-4 py-1 rounded-full text-sm font-medium">
+                            問 {currentQuestionIndex + 1} / {questionsData.length}
+                        </div>
+                    </div>
+
+                    {/* 問題エリア */}
+                    <div className="p-8">
+                        <div className="mb-2 text-sm text-gray-500 font-bold tracking-wide uppercase">Question {currentQuestionIndex + 1}</div>
+                        <h2 className="text-2xl font-bold text-gray-800 mb-6 leading-relaxed">
+                            {currentQuestion.question}
+                        </h2>
+                        
+                        {/* 選択肢 */}
+                        <div className="space-y-3">
+                            {shuffledOptions.map((option, index) => {
+                                let optionClass = "w-full text-left p-4 rounded-xl border-2 transition-all duration-200 flex items-center ";
+                                
+                                if (isAnswered) {
+                                    if (option === currentQuestion.correctAnswer) {
+                                        optionClass += "border-green-500 bg-green-50 text-green-800 font-bold"; // 正解
+                                    } else if (option === selectedOption) {
+                                        optionClass += "border-red-500 bg-red-50 text-red-800"; // 間違い
+                                    } else {
+                                        optionClass += "border-gray-200 text-gray-400 opacity-60"; // その他
+                                    }
+                                } else {
+                                    optionClass += "border-gray-200 hover:border-indigo-400 hover:bg-indigo-50 text-gray-700 cursor-pointer";
+                                }
+
+                                return (
+                                    <button
+                                        key={index}
+                                        onClick={() => handleOptionClick(option)}
+                                        disabled={isAnswered}
+                                        className={optionClass}
+                                    >
+                                        <div className={`w-8 h-8 rounded-full flex items-center justify-center mr-4 border-2 flex-shrink-0 ${
+                                            isAnswered && option === currentQuestion.correctAnswer 
+                                                ? "border-green-500 bg-green-500 text-white" 
+                                                : isAnswered && option === selectedOption 
+                                                    ? "border-red-500 bg-red-500 text-white"
+                                                    : "border-gray-300 text-gray-400"
+                                        }`}>
+                                            {isAnswered && option === currentQuestion.correctAnswer ? (
+                                                <i className="fas fa-check text-sm"></i>
+                                            ) : isAnswered && option === selectedOption ? (
+                                                <i className="fas fa-times text-sm"></i>
+                                            ) : (
+                                                <span className="text-sm font-bold">{String.fromCharCode(65 + index)}</span>
+                                            )}
+                                        </div>
+                                        <span className="flex-grow">{option}</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        {/* 解説エリア（回答後のみ表示） */}
+                        {isAnswered && (
+                            <div className="mt-8 animate-fade-in-up">
+                                <div className={`p-6 rounded-xl border-2 ${
+                                    selectedOption === currentQuestion.correctAnswer 
+                                    ? "bg-green-50 border-green-200" 
+                                    : "bg-red-50 border-red-200"
+                                }`}>
+                                    <div className="flex items-center mb-3">
+                                        <div className={`w-10 h-10 rounded-full flex items-center justify-center mr-3 ${
+                                            selectedOption === currentQuestion.correctAnswer 
+                                            ? "bg-green-100 text-green-600" 
+                                            : "bg-red-100 text-red-600"
+                                        }`}>
+                                            <i className={`fas ${
+                                                selectedOption === currentQuestion.correctAnswer 
+                                                ? "fa-check" 
+                                                : "fa-times"
+                                            } text-xl`}></i>
+                                        </div>
+                                        <h3 className={`text-lg font-bold ${
+                                            selectedOption === currentQuestion.correctAnswer 
+                                            ? "text-green-800" 
+                                            : "text-red-800"
+                                        }`}>
+                                            {selectedOption === currentQuestion.correctAnswer ? "正解！" : "不正解..."}
+                                        </h3>
+                                    </div>
+                                    
+                                    <div className="pl-13">
+                                        <p className="text-gray-700 font-bold mb-2">
+                                            正解は: <span className="text-indigo-600">{currentQuestion.correctAnswer}</span>
+                                        </p>
+                                        <p className="text-gray-600 leading-relaxed text-sm">
+                                            <span className="font-bold block mb-1 text-gray-500 text-xs uppercase">解説</span>
+                                            {currentQuestion.explanation}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="mt-6 flex justify-end">
+                                    <button 
+                                        onClick={handleNextQuestion}
+                                        className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition duration-300 transform hover:scale-105 flex items-center"
+                                    >
+                                        {currentQuestionIndex < questionsData.length - 1 ? (
+                                            <>次の問題へ <i className="fas fa-arrow-right ml-2"></i></>
+                                        ) : (
+                                            <>結果を見る <i className="fas fa-flag-checkered ml-2"></i></>
+                                        )}
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+                
+                <footer className="mt-8 text-gray-400 text-sm text-center">
+                    <p>&copy; 2024 主要疾患マスター演習</p>
+                </footer>
+                
+                <style>{`
+                    @keyframes fadeInUp {
+                        from {
+                            opacity: 0;
+                            transform: translateY(20px);
+                        }
+                        to {
+                            opacity: 1;
+                            transform: translateY(0);
+                        }
+                    }
+                    .animate-fade-in-up {
+                        animation: fadeInUp 0.5s ease-out forwards;
+                    }
+                `}</style>
+            </div>
+        );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<QuizApp />);
+</script>
+</body>
+</html>
